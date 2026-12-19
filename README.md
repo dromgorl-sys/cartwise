@@ -66,7 +66,6 @@ npm run watch     # rebuilds css/style.css whenever you save
 npm run build     # one-time build
 ```
 
-After changing `index.html`, `css/` or `js/`, bump `CACHE_VERSION` in `sw.js` (e.g. `cartwise-v2`) so installed copies pick up the update.
 
 ## Known limitations / ideas
 
