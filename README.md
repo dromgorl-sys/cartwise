@@ -7,10 +7,10 @@
 <p align="center">
   <img src="docs/screenshot-tobuy-light.png" width="260" alt="CartWise shopping list, light mode">
   <img src="docs/screenshot-lists-light.png" width="260" alt="CartWise lists and Ethiopian calendar">
-  <img src="docs/screenshot-tobuy-dark.png" width="260" alt="CartWise dark mode">
+  <img src="docs/screenshot-share.png" width="260" alt="Sharing a list with a shopkeeper">
 </p>
 
-> **Live demo:** `https://dromgorl-sys.github.io/cartwise/` 
+> **Live demo:** `https://YOUR-USERNAME.github.io/cartwise/` *(replace after you turn on GitHub Pages)*
 
 ## Features
 
@@ -24,6 +24,7 @@
 - ↩️ **Undo** after deleting
 - 🌙 **Dark mode**
 - 📴 **Works offline** and can be installed on your home screen (PWA)
+- 📤 **Share a saved list with a shopkeeper**: send it as a message (Telegram, WhatsApp, SMS…), copy it, or download it as a text file or an image. You can send only the items for one shop
 - 💾 **Backup & restore** your lists as a JSON file
 - 🔒 **Private**: everything stays on your device (`localStorage`). No account, no server, no tracking
 
@@ -34,7 +35,7 @@
 **Run it on your computer:**
 
 ```bash
-git clone https://github.com/dromgorl-sys/cartwise.git
+git clone https://github.com/YOUR-USERNAME/cartwise.git
 cd cartwise
 python3 -m http.server 8000     # or: npx serve .
 # open http://localhost:8000
@@ -72,7 +73,6 @@ After changing `index.html`, `css/` or `js/`, bump `CACHE_VERSION` in `sw.js` (e
 - The calendar only lets you plan inside the current Ethiopian year
 - Gregorian date toggle
 - English UI option
-- Share a list as text (Telegram / WhatsApp)
 - Price tracking and totals in ETB
 - Self-host the fonts so the very first visit also works offline
 

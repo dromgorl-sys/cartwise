@@ -504,6 +504,9 @@
                 </div>
                 <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums ${isActive ? 'text-light-primary' : 'text-light-on-surface-variant'} shrink-0">${checked}/${l.items.length}</span>
               </button>
+              <button type="button" data-action="share-list" data-id="${escapeHtml(l.id)}" aria-label="${escapeHtml(l.title)} አጋራ" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant hover:bg-light-secondary-container hover:text-light-on-secondary-container shrink-0 transition-colors duration-state-change">
+                <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">share</span>
+              </button>
               <button type="button" data-action="delete-list" data-id="${escapeHtml(l.id)}" aria-label="${escapeHtml(l.title)} ሰርዝ" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-on-surface-variant hover:bg-light-secondary-container hover:text-light-on-secondary-container shrink-0 transition-colors duration-state-change">
                 <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">delete_outline</span>
               </button>
@@ -618,6 +621,8 @@
               renderAll();
             });
           }
+        } else if (action === 'share-list') {
+          openShare(id);
         } else if (action === 'del-usual') {
           state.usuals = (state.usuals || []).filter((x) => x.id !== id);
           saveState();
@@ -1105,6 +1110,239 @@
           navigator.serviceWorker.register('sw.js').catch(() => {});
         });
       }
+
+      // ---- Share / download a saved list (e.g. to send to a shopkeeper) ----
+      let shareListId = null;
+      let shareShop = 'all';
+
+      function shareIncludeBought() {
+        return document.getElementById('share-include-bought').checked;
+      }
+
+      function getShareData() {
+        const list = state.lists.find((l) => l.id === shareListId);
+        if (!list) return null;
+        const incl = shareIncludeBought();
+        const items = list.items.filter((i) => (incl || !i.checked) && (shareShop === 'all' || i.store === shareShop));
+        const grouped = {};
+        items.forEach((it) => {
+          const cat = it.category || 'ሌላ';
+          (grouped[cat] = grouped[cat] || []).push(it);
+        });
+        const cats = [
+          ...CATEGORY_ORDER.filter((c) => grouped[c]),
+          ...Object.keys(grouped).filter((c) => !CATEGORY_ORDER.includes(c))
+        ];
+        const groups = cats.map((c) => [c, [...grouped[c]].sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0))]);
+        const dateText = formatEthDateLabel(list.month, list.day, list.year) + ', ' + (list.year || YEAR);
+        return { list, items, groups, dateText };
+      }
+
+      function itemLine(it) {
+        return it.name + ' — ' + it.qty + ' ' + (it.unit || 'ፍሬ') + (it.urgent ? ' ⚡ አስቸኳይ' : '') + (it.note ? ' (' + it.note + ')' : '');
+      }
+
+      function buildShareText() {
+        const d = getShareData();
+        if (!d) return '';
+        const lines = ['🛒 ' + d.list.title, '📅 ' + d.dateText];
+        if (shareShop !== 'all') lines.push('🏪 ' + shareShop);
+        lines.push('');
+        if (d.items.length === 0) lines.push('(ምንም ዕቃ የለም)', '');
+        d.groups.forEach(([cat, its]) => {
+          lines.push(cat);
+          its.forEach((it) => lines.push('• ' + itemLine(it)));
+          lines.push('');
+        });
+        lines.push('ከካርትዋይዝ የተላከ');
+        return lines.join('\n');
+      }
+
+      function renderShare() {
+        const list = state.lists.find((l) => l.id === shareListId);
+        if (!list) return;
+        const stores = new Set(state.shops || []);
+        list.items.forEach((it) => { if (it.store) stores.add(it.store); });
+        const chip = (value, label) => `<button type="button" data-share-shop="${escapeHtml(value)}" class="px-gutter-md py-gutter-xs rounded-full ${shareShop === value ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container text-light-on-surface'} transition-colors duration-state-change"><span data-design-text-token="label-sm" class="font-label text-label-sm">${escapeHtml(label)}</span></button>`;
+        document.getElementById('share-shops').innerHTML = chip('all', 'ሁሉም ሱቆች') + Array.from(stores).map((s) => chip(s, s)).join('');
+        const d = getShareData();
+        document.getElementById('share-preview').textContent = buildShareText();
+        document.getElementById('share-count').textContent = d.items.length + (d.items.length === 1 ? ' ዕቃ' : ' ዕቃዎች');
+        ['share-native', 'share-copy', 'share-txt', 'share-png'].forEach((id) => {
+          const b = document.getElementById(id);
+          b.disabled = d.items.length === 0;
+          b.classList.toggle('opacity-50', d.items.length === 0);
+        });
+        document.getElementById('share-native').hidden = !navigator.share;
+      }
+
+      function openShare(id) {
+        const list = state.lists.find((l) => l.id === id);
+        if (!list) return;
+        shareListId = id;
+        shareShop = 'all';
+        const allBought = list.items.length > 0 && list.items.every((i) => i.checked);
+        document.getElementById('share-include-bought').checked = allBought;
+        document.getElementById('share-modal').hidden = false;
+        renderShare();
+      }
+
+      function closeShare() {
+        document.getElementById('share-modal').hidden = true;
+        shareListId = null;
+      }
+
+      document.getElementById('share-close').addEventListener('click', closeShare);
+      document.getElementById('share-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'share-modal') closeShare();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !document.getElementById('share-modal').hidden) closeShare();
+      });
+      document.getElementById('share-include-bought').addEventListener('change', renderShare);
+      document.getElementById('share-shops').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-share-shop]');
+        if (!btn) return;
+        shareShop = btn.dataset.shareShop;
+        renderShare();
+      });
+
+      function safeFileName(name) {
+        return String(name).replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || 'list';
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      document.getElementById('share-native').addEventListener('click', async () => {
+        const d = getShareData();
+        if (!d || !navigator.share) return;
+        try {
+          await navigator.share({ title: d.list.title, text: buildShareText() });
+        } catch (err) {
+          if (err && err.name !== 'AbortError') showToast('ማጋራት አልተቻለም');
+        }
+      });
+
+      document.getElementById('share-copy').addEventListener('click', async () => {
+        const text = buildShareText();
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e2) {}
+          ta.remove();
+        }
+        showToast('ተቀድቷል');
+      });
+
+      document.getElementById('share-txt').addEventListener('click', () => {
+        const d = getShareData();
+        if (!d) return;
+        downloadBlob(new Blob(['\ufeff' + buildShareText()], { type: 'text/plain;charset=utf-8' }), 'cartwise-' + safeFileName(d.list.title) + '.txt');
+        showToast('ፋይሉ ወርዷል');
+      });
+
+      function fitText(ctx, text, maxW) {
+        if (ctx.measureText(text).width <= maxW) return text;
+        let t = text;
+        while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+        return t + '…';
+      }
+
+      async function buildShareImage() {
+        const d = getShareData();
+        if (!d) return null;
+        try {
+          await Promise.all([
+            document.fonts.load('600 30px "Noto Sans Ethiopic"'),
+            document.fonts.load('400 24px "Noto Sans Ethiopic"')
+          ]);
+        } catch (e) {}
+        const FONT = '"Noto Sans Ethiopic", "Instrument Sans", system-ui, sans-serif';
+        const W = 720, PAD = 40, HEAD = shareShop !== 'all' ? 190 : 160, CAT_H = 58, ROW_H = 54, FOOT = 70;
+        const rows = d.groups.reduce((n, g) => n + CAT_H + g[1].length * ROW_H, 0);
+        const H = HEAD + Math.max(rows, 80) + FOOT;
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#0E3566';
+        ctx.fillRect(0, 0, W, HEAD);
+        ctx.fillStyle = '#ffffff';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = '700 36px ' + FONT;
+        ctx.fillText(fitText(ctx, d.list.title, W - PAD * 2), PAD, 70);
+        ctx.font = '500 24px ' + FONT;
+        ctx.globalAlpha = 0.85;
+        ctx.fillText(d.dateText, PAD, 112);
+        if (shareShop !== 'all') ctx.fillText('🏪 ' + fitText(ctx, shareShop, W - PAD * 2 - 40), PAD, 150);
+        ctx.globalAlpha = 1;
+        let y = HEAD + 20;
+        d.groups.forEach(([cat, its]) => {
+          ctx.fillStyle = '#0E3566';
+          ctx.font = '700 26px ' + FONT;
+          ctx.fillText(fitText(ctx, cat, W - PAD * 2), PAD, y + 34);
+          ctx.fillStyle = '#d9dde8';
+          ctx.fillRect(PAD, y + 46, W - PAD * 2, 2);
+          y += CAT_H;
+          its.forEach((it) => {
+            ctx.strokeStyle = '#8a90a0';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(PAD + 14, y + 22, 12, 0, Math.PI * 2);
+            ctx.stroke();
+            const qty = it.qty + ' ' + (it.unit || 'ፍሬ');
+            ctx.font = '600 24px ' + FONT;
+            const qtyW = ctx.measureText(qty).width;
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#0E3566';
+            ctx.fillText(qty, W - PAD, y + 31);
+            ctx.textAlign = 'left';
+            ctx.font = '400 26px ' + FONT;
+            ctx.fillStyle = '#1b1f2a';
+            const label = (it.urgent ? '⚡ ' : '') + it.name + (it.note ? ' (' + it.note + ')' : '');
+            ctx.fillText(fitText(ctx, label, W - PAD * 2 - qtyW - 70), PAD + 44, y + 31);
+            y += ROW_H;
+          });
+        });
+        if (d.items.length === 0) {
+          ctx.fillStyle = '#6b7080';
+          ctx.font = '400 26px ' + FONT;
+          ctx.fillText('(ምንም ዕቃ የለም)', PAD, y + 40);
+        }
+        ctx.fillStyle = '#8a90a0';
+        ctx.font = '400 20px ' + FONT;
+        ctx.textAlign = 'center';
+        ctx.fillText('ከካርትዋይዝ የተላከ', W / 2, H - 28);
+        return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      }
+
+      document.getElementById('share-png').addEventListener('click', async () => {
+        const d = getShareData();
+        if (!d) return;
+        const blob = await buildShareImage();
+        if (!blob) return;
+        downloadBlob(blob, 'cartwise-' + safeFileName(d.list.title) + '.png');
+        showToast('ምስሉ ወርዷል');
+      });
 
       renderQuickDates();
       populateSelects();

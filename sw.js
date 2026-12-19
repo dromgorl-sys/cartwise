@@ -1,6 +1,6 @@
 /* CartWise service worker: makes the app work offline.
    Bump CACHE_VERSION whenever you change index.html, css/ or js/ so users get the update. */
-const CACHE_VERSION = 'cartwise-v1';
+const CACHE_VERSION = 'cartwise-v2';
 const APP_SHELL = [
   './',
   'index.html',

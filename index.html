@@ -449,6 +449,55 @@
   </div>
 
   <!-- Toast Notification -->
+  <!-- Share sheet (saved list -> shopkeeper) -->
+  <div id="share-modal" hidden class="fixed inset-0 z-40 flex items-end justify-center bg-black/40" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto flex flex-col gap-gutter-md p-gutter-lg rounded-t-3xl bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface shadow-2xl">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h2 id="share-title" data-design-text-token="headline-md" class="font-headline text-headline-md">ዝርዝር አጋራ</h2>
+        <button type="button" id="share-close" aria-label="ዝጋ" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-light-surface-container">
+          <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">ለየትኛው ሱቅ?</span>
+        <div id="share-shops" class="flex gap-gutter-sm flex-wrap"></div>
+      </div>
+
+      <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+        <input type="checkbox" id="share-include-bought" class="w-5 h-5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+        <span data-design-text-token="body-md" class="font-body text-body-md">የተገዙ ዕቃዎችንም አካትት</span>
+      </label>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">ቅድመ እይታ</span>
+          <span id="share-count" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant"></span>
+        </div>
+        <pre id="share-preview" class="whitespace-pre-wrap break-words max-h-56 overflow-y-auto p-gutter-md rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/40 font-body text-body-md"></pre>
+      </div>
+
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <button type="button" id="share-native" class="inline-flex items-center justify-center gap-gutter-xs min-h-[48px] rounded-full bg-light-primary text-light-on-primary col-span-2 transition-colors duration-state-change">
+          <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">share</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">አጋራ</span>
+        </button>
+        <button type="button" id="share-copy" class="inline-flex items-center justify-center gap-gutter-xs min-h-[48px] rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">content_copy</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">ቅዳ</span>
+        </button>
+        <button type="button" id="share-txt" class="inline-flex items-center justify-center gap-gutter-xs min-h-[48px] rounded-full bg-light-surface-container text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">description</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">ጽሑፍ አውርድ</span>
+        </button>
+        <button type="button" id="share-png" class="inline-flex items-center justify-center gap-gutter-xs min-h-[48px] rounded-full bg-light-surface-container text-light-on-surface col-span-2 transition-colors duration-state-change">
+          <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">image</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">እንደ ምስል አውርድ</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" role="status" aria-live="polite" hidden class="fixed left-1/2 bottom-24 -translate-x-1/2 z-50 flex items-center gap-gutter-md px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary shadow-lg">
     <span id="toast-msg" data-design-text-token="label-lg" class="font-label text-label-lg"></span>
     <button type="button" id="toast-undo" hidden class="font-label text-label-lg text-light-secondary-container">መልስ</button>
