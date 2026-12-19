@@ -1,0 +1,18 @@
+{
+  "name": "ካርትዋይዝ — ብልህ የግብይት ዝርዝር",
+  "short_name": "ካርትዋይዝ",
+  "description": "Amharic shopping list with the Ethiopian calendar. Works offline.",
+  "lang": "am",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F9FD",
+  "theme_color": "#0E3566",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ካርትዋይዝ — ብልህ የግብይት ዝርዝር</title>
+  <meta name="description" content="ካርትዋይዝ (CartWise): በአማርኛ የሚሰራ ብልህ የግብይት ዝርዝር ከኢትዮጵያ ዘመን አቆጣጠር ጋር። Amharic shopping list app with the Ethiopian calendar. Works offline.">
+  <meta name="theme-color" content="#0E3566">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Instrument+Sans:wght@400;500;600&family=Red+Hat+Mono:wght@600&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div id="main-app" class="min-h-[884px] max-w-md mx-auto flex flex-col bg-light-surface dark:bg-dark-surface pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Phone-First Blueberry Ink Hero Header -->
+    <header class="sticky top-0 z-20 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-sm px-page-margin pt-gutter-md pb-gutter-sm flex flex-col gap-gutter-md">
+      <div class="rounded-xl bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary p-gutter-lg shadow-[0_8px_24px_rgba(14,53,102,0.16)] flex flex-col gap-gutter-md">
+
+        <!-- Top Status Row: Ethiopian Date + Offline Pill + Theme Toggle -->
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs flex-wrap">
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-white/15">
+              <span class="material-symbols-outlined text-light-secondary-container" style="font-size: 15px;" aria-hidden="true">calendar_today</span>
+              <span id="active-list-date" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary"></span>
+            </span>
+          </div>
+
+          <button type="button" id="theme-toggle" aria-label="የቀን/ማታ ሁነታ ቀይር" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/15 text-light-on-primary hover:bg-white/25 transition-colors duration-state-change shrink-0">
+            <span id="theme-icon" class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">dark_mode</span>
+          </button>
+        </div>
+
+        <!-- Title + Cart Count Pill -->
+        <div class="flex items-center justify-between gap-gutter-md">
+          <h1 id="active-list-title" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-primary text-balance">የሳምንት አጋማሽ ግብይት</h1>
+
+          <div class="flex items-center gap-gutter-xs bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-gutter-xs rounded-full shrink-0 shadow-sm">
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">shopping_cart</span>
+            <span id="progress-count" data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums">0/3</span>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="w-full h-2.5 rounded-full bg-white/20 overflow-hidden">
+            <div id="progress-bar" class="h-full rounded-full bg-accent transition-colors duration-state-change" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span id="progress-subtitle" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-primary/90">3 ዕቃዎች ይቀራሉ</span>
+            <span id="urgent-subtitle" data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-container"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spacious 4-Tab Pill Bar -->
+      <nav class="grid grid-cols-4 gap-gutter-xs p-gutter-xs rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant/40 shadow-sm" role="tablist" aria-label="ዋና ክፍሎች">
+        <button type="button" role="tab" data-tab="tobuy" id="tab-tobuy" aria-selected="true" class="view-tab inline-flex items-center justify-center min-h-[40px] px-gutter-xs rounded-full bg-light-primary text-light-on-primary shadow-sm transition-colors duration-state-change">
+          <span id="tab-tobuy-label" data-design-text-token="label-sm" class="font-label text-label-sm">የሚገዙ (3)</span>
+        </button>
+        <button type="button" role="tab" data-tab="incart" id="tab-incart" aria-selected="false" class="view-tab inline-flex items-center justify-center min-h-[40px] px-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span id="tab-incart-label" data-design-text-token="label-sm" class="font-label text-label-sm">በጋሪ (0)</span>
+        </button>
+        <button type="button" role="tab" data-tab="usuals" id="tab-usuals" aria-selected="false" class="view-tab inline-flex items-center justify-center min-h-[40px] px-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">የዘወትር</span>
+        </button>
+        <button type="button" role="tab" data-tab="lists" id="tab-lists" aria-selected="false" class="view-tab inline-flex items-center justify-center min-h-[40px] px-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">ዝርዝሮች</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="px-page-margin flex flex-col gap-gutter-lg pt-gutter-xs">
+
+      <!-- PANEL 1: TO BUY -->
+      <section id="panel-tobuy" role="tabpanel" aria-labelledby="tab-tobuy" class="flex flex-col gap-gutter-lg">
+
+        <!-- Quick Add + Search + Store Filter -->
+        <div class="flex flex-col gap-gutter-md">
+          <form id="quick-add-form" class="flex items-center gap-gutter-sm">
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex items-center gap-gutter-sm flex-1 min-h-12 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-gutter-md shadow-sm focus-within:ring-2 focus-within:ring-light-primary">
+              <span class="sr-only font-label text-label-lg" data-design-text-token="label-lg">የግብይት ዕቃ ጨምር</span>
+              <span class="material-symbols-outlined text-light-primary shrink-0" style="font-size: 20px;" aria-hidden="true">playlist_add</span>
+              <input id="quick-add-input" type="text" placeholder="የሚገዛ እቃ ይጨምሩ..." class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+            </label>
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs min-h-12 px-gutter-md py-gutter-xs rounded-md bg-light-secondary text-light-on-secondary hover:opacity-95 shadow-sm transition-opacity duration-state-change shrink-0">
+              <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">add_circle</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg flex flex-col leading-tight text-center"><span>ቶሎ</span><span>ጨምር</span></span>
+            </button>
+          </form>
+
+          <!-- Search Bar -->
+          <label class="flex items-center gap-gutter-sm min-h-[44px] rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/40 px-gutter-md focus-within:ring-2 focus-within:ring-light-primary">
+            <span class="material-symbols-outlined text-light-on-surface-variant shrink-0" style="font-size: 18px;" aria-hidden="true">search</span>
+            <input id="search-input" type="search" placeholder="ዕቃ ወይም ሱቅ ፈልግ..." aria-label="ዕቃ ፈልግ" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          </label>
+
+          <!-- Store Filter Chips -->
+          <div id="store-filters" class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs" role="group" aria-label="በሱቅ አጣራ"></div>
+        </div>
+
+        <!-- Aisle Groups Container -->
+        <div id="aisle-groups" class="flex flex-col gap-gutter-lg"></div>
+
+        <!-- Empty State -->
+        <div id="empty-tobuy-state" hidden class="flex flex-col items-center justify-center text-center gap-gutter-sm p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-dashed border-light-outline-variant">
+          <span class="material-symbols-outlined text-light-primary" style="font-size: 36px;" aria-hidden="true">check_circle</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">ዝርዝሩ ባዶ ነው</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">ከላይ ያለውን ሳጥን ወይም ከታች ያለውን «አዲስ ግብይት» ቁልፍ በመጠቀም የሚገዙ ዕቃዎችን ይጨምሩ።</p>
+        </div>
+      </section>
+
+      <!-- PANEL 2: IN CART -->
+      <section id="panel-incart" role="tabpanel" aria-labelledby="tab-incart" hidden class="flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md p-gutter-md rounded-xl bg-success-container text-on-success-container border border-success/20">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-success text-on-success shrink-0">
+            <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">shopping_bag</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md">በጋሪ ውስጥ የተገዙ ዕቃዎች</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">ወደ «የሚገዙ» ለመመለስ ምልክቱን ይንኩ</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-xs">
+          <h2 id="checked-header" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">በጋሪ ውስጥ የተገዙ (4)</h2>
+          <button type="button" id="clear-checked-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant/50 text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">የተመረጡትን አጽዳ</span>
+          </button>
+        </div>
+
+        <div id="checked-list" class="flex flex-col gap-gutter-sm"></div>
+
+        <div id="empty-incart-state" hidden class="flex flex-col items-center justify-center text-center gap-gutter-sm p-gutter-xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-dashed border-light-outline-variant">
+          <span class="material-symbols-outlined text-light-primary" style="font-size: 36px;" aria-hidden="true">shopping_cart</span>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">በጋሪ ውስጥ ምንም የለም</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">ከ «የሚገዙ» ዝርዝር ላይ የገዙትን ዕቃ ሲመርጡ እዚህ ይገባል።</p>
+        </div>
+      </section>
+
+      <!-- PANEL 3: DAILY NECESSITIES (የዘወትር) -->
+      <section id="panel-usuals" role="tabpanel" aria-labelledby="tab-usuals" hidden class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs px-gutter-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">የዕለት ተዕለት አስፈላጊ ዕቃዎች</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ሁልጊዜ የሚያስፈልጉዎትን ዕቃዎችና ብዛታቸውን እዚህ ያስቀምጡ</p>
+        </div>
+
+        <form id="add-usual-form" class="flex items-center gap-gutter-sm">
+          <label class="flex items-center gap-gutter-sm flex-1 min-h-12 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/60 px-gutter-md shadow-sm focus-within:ring-2 focus-within:ring-light-primary">
+            <span class="material-symbols-outlined text-light-primary shrink-0" style="font-size: 20px;" aria-hidden="true">inventory_2</span>
+            <input id="new-usual-input" type="text" placeholder="የዕለት ዕቃ..." aria-label="የዕለት ዕቃ ስም" class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          </label>
+          <label class="flex items-center gap-gutter-xs w-20 min-h-12 rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/60 px-gutter-sm shadow-sm focus-within:ring-2 focus-within:ring-light-primary shrink-0" title="ብዛት">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant shrink-0">ብዛት</span>
+            <input id="new-usual-qty" type="number" min="1" max="999" step="any" inputmode="decimal" placeholder="1" aria-label="ብዛት" class="w-full bg-transparent border-0 p-0 text-center font-mono text-mono-md tabular-nums text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 focus:ring-0">
+          </label>
+          <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs min-h-12 px-gutter-md rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">አስቀምጥ</span>
+          </button>
+        </form>
+
+        <div id="usuals-grid" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+
+      <!-- PANEL 4: LISTS & CALENDAR -->
+      <section id="panel-lists" role="tabpanel" aria-labelledby="tab-lists" hidden class="flex flex-col gap-gutter-lg">
+        <!-- 1. Saved Lists -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between px-gutter-xs">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">የተቀመጡ ዝርዝሮች</h2>
+            <span id="saved-lists-count" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant">2 ዝርዝሮች</span>
+          </div>
+          <div id="saved-lists-container" class="flex flex-col gap-gutter-sm"></div>
+        </div>
+
+        <!-- 2. Create New List Card -->
+        <div class="flex flex-col gap-gutter-md p-gutter-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/40 shadow-[0_4px_16px_rgba(14,53,102,0.06)]">
+          <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">አዲስ ዝርዝር ፍጠር</h2>
+            <span id="new-list-date-badge" data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
+              <span class="material-symbols-outlined" style="font-size: 14px;" aria-hidden="true">calendar_today</span>
+              <span></span>
+            </span>
+          </div>
+          <form id="new-list-form" class="flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant/40 px-gutter-md py-gutter-sm focus-within:ring-2 focus-within:ring-light-primary">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">የዝርዝሩ ስም</span>
+              <input id="new-list-name" type="text" placeholder="ምሳሌ፦ የቅዳሜ ገበያ" required class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+            </label>
+
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col gap-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant/40 px-gutter-md py-gutter-sm focus-within:ring-2 focus-within:ring-light-primary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ወር</span>
+                <select id="new-list-month" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:ring-0"></select>
+              </label>
+              <label class="flex flex-col gap-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant/40 px-gutter-md py-gutter-sm focus-within:ring-2 focus-within:ring-light-primary">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ቀን</span>
+                <select id="new-list-day" class="w-full bg-transparent border-0 p-0 font-mono text-mono-md tabular-nums text-light-on-surface dark:text-dark-on-surface focus:ring-0"></select>
+              </label>
+            </div>
+
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs min-h-12 px-gutter-lg rounded-md bg-light-secondary text-light-on-secondary hover:opacity-95 shadow-sm transition-opacity duration-state-change">
+              <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">add_circle</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">ዝርዝር ፍጠር</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- 3. Calendar Card -->
+        <div class="flex flex-col gap-gutter-md p-gutter-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/40 shadow-[0_4px_16px_rgba(14,53,102,0.06)]">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 id="cal-month-label" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface"></h2>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" id="cal-prev-btn" aria-label="ያለፈው ወር" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high disabled:opacity-35 disabled:cursor-not-allowed transition-colors duration-state-change">
+                <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">arrow_back</span>
+              </button>
+              <button type="button" id="cal-next-btn" aria-label="ቀጣዩ ወር" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-gutter-xs text-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant py-gutter-xs">እሑ</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant py-gutter-xs">ሰኞ</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant py-gutter-xs">ማክ</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant py-gutter-xs">ረቡ</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant py-gutter-xs">ሐሙ</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant py-gutter-xs">ዓር</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant py-gutter-xs">ቅዳ</span>
+          </div>
+
+          <div id="calendar-grid" class="grid grid-cols-7 gap-gutter-xs"></div>
+
+          <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant/30">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">የተመረጠው፦ <strong id="selected-date-badge" class="text-light-on-surface dark:text-dark-on-surface"></strong></span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-light-on-surface-variant">
+              <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+              ዝርዝር ያለበት ቀን
+            </span>
+          </div>
+        </div>
+      <!-- 3. Backup -->
+        <div class="flex flex-col gap-gutter-md p-gutter-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/40 shadow-[0_4px_16px_rgba(14,53,102,0.06)]">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">የመረጃ ምትኬ</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">ዝርዝሮችዎን እንደ ፋይል ያስቀምጡ፣ ወይም ወደ ሌላ ስልክ ያስተላልፉ።</p>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button type="button" id="export-btn" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">ምትኬ አውጣ</span>
+            </button>
+            <button type="button" id="import-btn" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] rounded-full bg-light-surface-container text-light-on-surface dark:bg-dark-surface-container-high dark:text-dark-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">upload</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">ምትኬ መልስ</span>
+            </button>
+          </div>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </div>
+      </section>
+
+      <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant text-center py-gutter-md">ካርትዋይዝ · ሁሉም መረጃዎ በራስዎ መሳሪያ ላይ ብቻ ይቀመጣል</p>
+    </main>
+
+    <!-- Floating Action Button -->
+    <button type="button" id="fab-add" aria-label="አዲስ ግብይት ጨምር" class="fixed bottom-6 right-5 z-30 inline-flex items-center gap-gutter-sm h-14 px-gutter-lg rounded-full bg-light-primary text-light-on-primary shadow-[0_8px_22px_rgba(14,53,102,0.32)] hover:bg-light-primary-container transition-colors duration-state-change">
+      <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">add</span>
+      <span data-design-text-token="label-lg" class="font-label text-label-lg">አዲስ ግብይት</span>
+    </button>
+  </div>
+
+  <!-- FULL-SCREEN ADD MODAL -->
+  <div id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title" hidden class="fixed inset-0 z-50 bg-light-surface dark:bg-dark-surface overflow-y-auto">
+    <div class="min-h-[884px] max-w-md mx-auto flex flex-col gap-gutter-lg px-page-margin pt-gutter-md pb-12" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+      <!-- Modal Blueberry Ink Header -->
+      <header class="rounded-xl bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary p-gutter-lg shadow-[0_8px_24px_rgba(14,53,102,0.16)] flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <button type="button" id="modal-back-btn" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-white/15 text-light-on-primary hover:bg-white/25 transition-colors duration-state-change">
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">ተመለስ</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-xs bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-gutter-xs rounded-full shrink-0 shadow-sm">
+            <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">receipt_long</span>
+            <span id="added-count-text" data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums">0 ዕቃ</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary-container">አዲስ የግብይት መዝገብ</span>
+          <h2 id="add-modal-title" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-primary text-balance">ሱቅ እና ዕቃዎች ጨምር</h2>
+        </div>
+      </header>
+
+      <!-- Step 1: Daring Shop Name & Ethiopian Date -->
+      <section aria-label="የሱቅ ስም እና ቀን" class="flex flex-col gap-gutter-lg p-gutter-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border-2 border-light-primary/15 shadow-[0_10px_30px_rgba(14,53,102,0.08)]">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span data-design-text-token="mono-md" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-light-secondary text-light-on-secondary font-mono text-mono-md font-bold shrink-0">01</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">ደረጃ 1 · የሱቅ ስም</span>
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">የትኛው ሱቅ ይገባሉ?</h3>
+            </div>
+          </div>
+          <span id="date-preview-chip" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0"></span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <label for="shop-name-input" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">የሱቁን ስም እዚህ ያስገቡ</label>
+          <div class="flex items-center gap-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-high border-2 border-light-secondary px-gutter-md py-gutter-md shadow-[0_6px_18px_rgba(158,67,0,0.12)] focus-within:ring-4 focus-within:ring-light-secondary/20">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-secondary-container text-light-on-secondary-container shrink-0">
+              <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">storefront</span>
+            </span>
+            <input id="shop-name-input" type="text" value placeholder="ለምሳሌ፡ ሸገር ገበያ፣ ቦሌ ሱፐርማርኬት..." class="w-full bg-transparent border-0 p-0 font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/75 focus:ring-0">
+          </div>
+          <button type="button" id="add-shop-btn" class="inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-md bg-light-primary/10 text-light-primary hover:bg-light-primary/20 transition-colors duration-state-change w-fit">
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">ይህን ሱቅ በቋሚነት አስቀምጥ</span>
+          </button>
+        </div>
+
+        <div id="modal-shop-chips" class="flex items-center gap-gutter-sm flex-wrap"></div>
+
+        <!-- Date Picker -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant/30">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">የግብይት ቀን</span>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <select id="eth-month-select" aria-label="የኢትዮጵያ ወር" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant/40 px-gutter-md py-gutter-sm font-body text-body-lg text-light-on-surface dark:text-dark-on-surface focus:ring-2 focus:ring-light-primary"></select>
+            <select id="eth-day-select" aria-label="ቀን" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant/40 px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums text-light-on-surface dark:text-dark-on-surface focus:ring-2 focus:ring-light-primary"></select>
+          </div>
+          <div id="eth-quick-dates" class="flex items-center gap-gutter-sm flex-wrap"></div>
+        </div>
+      </section>
+
+      <!-- Step 2: Items, Quantity Presets & Unit Selector -->
+      <section aria-label="ዕቃዎች እና መጠን" class="flex flex-col gap-gutter-lg p-gutter-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/40 shadow-[0_4px_16px_rgba(14,53,102,0.06)]">
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="mono-md" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-light-primary text-light-on-primary font-mono text-mono-md font-bold shrink-0">02</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">ደረጃ 2</span>
+            <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">ዕቃዎች እና መጠን</h3>
+          </div>
+        </div>
+
+        <form id="add-item-form" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant/40 px-gutter-md py-gutter-sm focus-within:ring-2 focus-within:ring-light-primary">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">የዕቃው ስም</span>
+            <input id="item-name-input" type="text" placeholder="ምሳሌ፦ ቀይ ፖም" required class="w-full bg-transparent border-0 p-0 font-body text-body-lg text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant/40 px-gutter-md py-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ምድብ</span>
+            <select id="item-category-select" class="w-full bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:ring-0"></select>
+          </label>
+
+          <!-- Quantity Stepper + Presets -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">መጠን (ቁጥር መጻፍ ወይም መምረጥ ይችላሉ)</span>
+            <div class="flex items-center justify-between gap-gutter-sm flex-wrap">
+              <div class="inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant/50 p-gutter-xs">
+                <button type="button" id="form-qty-dec" aria-label="መጠን ቀንስ" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-sm hover:bg-light-surface-container transition-colors duration-stepper-tap">
+                  <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">remove</span>
+                </button>
+                <input type="number" id="form-qty-val" value="1" min="0.1" max="9999" step="any" inputmode="decimal" aria-label="መጠን" class="w-16 bg-transparent border-0 p-0 text-center font-mono text-mono-md tabular-nums text-light-on-surface focus:ring-0">
+                <button type="button" id="form-qty-inc" aria-label="መጠን ጨምር" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-sm hover:bg-light-surface-container transition-colors duration-stepper-tap">
+                  <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">add</span>
+                </button>
+              </div>
+
+              <button type="button" id="form-urgent-toggle" aria-pressed="false" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full border border-light-outline-variant/60 bg-light-surface-container-lowest text-light-on-surface-variant transition-colors duration-state-change">
+                <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">event</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">ለዛሬ ማታ አስቸኳይ</span>
+              </button>
+            </div>
+
+            <div id="qty-presets" class="flex items-center gap-gutter-xs flex-wrap" role="group" aria-label="ፈጣን መጠን ምርጫ">
+              <button type="button" data-qty="1" class="qty-preset px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-mono text-mono-md tabular-nums">1</button>
+              <button type="button" data-qty="2" class="qty-preset px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-mono text-mono-md tabular-nums">2</button>
+              <button type="button" data-qty="5" class="qty-preset px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-mono text-mono-md tabular-nums">5</button>
+              <button type="button" data-qty="10" class="qty-preset px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-mono text-mono-md tabular-nums">10</button>
+              <button type="button" data-qty="25" class="qty-preset px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-mono text-mono-md tabular-nums">25</button>
+              <button type="button" data-qty="50" class="qty-preset px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-mono text-mono-md tabular-nums">50</button>
+              <button type="button" data-qty="100" class="qty-preset px-gutter-md py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface font-mono text-mono-md tabular-nums">100</button>
+            </div>
+          </div>
+
+          <!-- Unit Selector -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">መለኪያ ይምረጡ</span>
+              <span id="selected-unit-label" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary">ኪሎ</span>
+            </div>
+            <div id="unit-options" class="flex flex-wrap gap-gutter-xs"></div>
+          </div>
+
+          <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs min-h-12 px-gutter-lg rounded-md bg-light-secondary text-light-on-secondary hover:opacity-95 shadow-sm transition-opacity duration-state-change">
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">ወደ ዝርዝሩ መዝገብ</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Draft Preview -->
+      <section aria-label="የተዘረዘሩ ዕቃዎች" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-xs">
+          <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">የተዘረዘሩ ዕቃዎች</h3>
+          <span id="draft-shop-label" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant"></span>
+        </div>
+        <div id="draft-items-list" class="flex flex-col gap-gutter-sm"></div>
+      </section>
+
+      <button type="button" id="save-draft-btn" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-gutter-lg rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container shadow-[0_8px_20px_rgba(14,53,102,0.22)] transition-colors duration-state-change">
+        <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">ጨርሻለሁ · ዝርዝሩን አስቀምጥ</span>
+      </button>
+    </div>
+
+    <!-- Amharic Leave Warning Dialog -->
+    <div id="leave-warning-dialog" role="alertdialog" aria-modal="true" aria-labelledby="leave-warning-title" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-page-margin">
+      <div class="w-full max-w-sm rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-lg shadow-xl border border-light-outline-variant/40 flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">
+            <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">warning</span>
+          </span>
+          <h3 id="leave-warning-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">ያልተቀመጡ ዕቃዎች አሉ</h3>
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">በ «የተዘረዘሩ ዕቃዎች» ውስጥ ያልተቀመጡ ዕቃዎች አሉ። ከመውጣትዎ በፊት እባክዎ ዝርዝሩን ያስቀምጡ ወይም ዕቃዎቹን ያስወግዱ።</p>
+        <div class="flex flex-col gap-gutter-sm">
+          <button type="button" id="leave-save-btn" class="inline-flex items-center justify-center gap-gutter-xs min-h-12 px-gutter-md rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">አስቀምጥና ውጣ</span>
+          </button>
+          <button type="button" id="leave-stay-btn" class="inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-md bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">ተመልሼ ጨርስ</span>
+          </button>
+          <button type="button" id="leave-discard-btn" class="inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-md border border-light-outline-variant/60 text-light-secondary hover:bg-light-secondary-container/40 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">ዕቃዎቹን አስወግድና ውጣ</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" hidden class="fixed left-1/2 bottom-24 -translate-x-1/2 z-50 flex items-center gap-gutter-md px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary shadow-lg">
+    <span id="toast-msg" data-design-text-token="label-lg" class="font-label text-label-lg"></span>
+    <button type="button" id="toast-undo" hidden class="font-label text-label-lg text-light-secondary-container">መልስ</button>
+  </div>
+
+  <script src="js/app.js" defer></script>
+
+
+</body></html>
