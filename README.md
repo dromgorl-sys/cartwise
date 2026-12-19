@@ -10,7 +10,7 @@
   <img src="docs/screenshot-tobuy-dark.png" width="260" alt="CartWise dark mode">
 </p>
 
-> **Live demo:** `https://YOUR-USERNAME.github.io/cartwise/` *(replace after you turn on GitHub Pages)*
+> **Live demo:** `https://dromgorl-sys.github.io/cartwise/` 
 
 ## Features
 
@@ -34,7 +34,7 @@
 **Run it on your computer:**
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/cartwise.git
+git clone https://github.com/dromgorl-sys/cartwise.git
 cd cartwise
 python3 -m http.server 8000     # or: npx serve .
 # open http://localhost:8000
