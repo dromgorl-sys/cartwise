@@ -10,7 +10,7 @@
   <img src="docs/screenshot-share.png" width="260" alt="Sharing a list with a shopkeeper">
 </p>
 
-> **Live demo:** `https://dromgorl-sys.github.io/cartwise/` 
+> **Live demo:** [skaint.github.io/cartwise](https://skaint.github.io/cartwise/)
 
 ## Features
 
@@ -35,7 +35,7 @@
 **Run it on your computer:**
 
 ```bash
-git clone https://github.com/dromgorl-sys/cartwise.git
+git clone https://github.com/skaint/cartwise.git
 cd cartwise
 python3 -m http.server 8000     # or: npx serve .
 # open http://localhost:8000
@@ -65,7 +65,6 @@ npm install
 npm run watch     # rebuilds css/style.css whenever you save
 npm run build     # one-time build
 ```
-
 
 ## Known limitations / ideas
 
